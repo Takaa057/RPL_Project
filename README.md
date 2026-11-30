@@ -51,4 +51,6 @@ RPL_Project/
 ## Akses Link
 
 - **Formulir Pengujian UAT:** [Buka Formulir Pengujian UAT](https://takaa057.github.io/RPL_Project/docs/formulir_pengujian_aplikasi_uat.html)
-- **Powerpoint Laporan:** [Buka Powerpoint Laporan](https://takaa057.github.io/RPL_Project/docs/PPT_RPL_KEL_1.pptx)
+- **Powerpoint Laporan:** [Buka Powerpoint Laporan](https://takaa057.github.io/RPL_Project/docs/PPT%20RPL%20KEL%201_.pptx)
+- **Laporan Word:** [Buka Laporan](https://takaa057.github.io/RPL_Project/docs/Laporan%20RPL%20Kelompok%201%20(1)%20(1).docx)
+- **Data Hasil Wawancara 5 Responden:** [Buka Hasil](https://takaa057.github.io/RPL_Project/docs/DATA%20PENGUJIAN%20RPL%20KLP%201.pdf)
