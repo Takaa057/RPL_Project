@@ -1,0 +1,149 @@
+<div class="content-wrapper">
+  <section class="content-header">
+    <div class="container-fluid">
+      <h1><?= $data['title']; ?></h1>
+    </div>
+  </section>
+
+  <section class="content">
+    <div class="row">
+      <div class="col-sm-12"><?php Flasher::Message(); ?></div>
+    </div>
+
+    <form action="<?= base_url; ?>/barangkeluar/simpanBarangKeluar" method="POST">
+      <!-- Bagian Header Transaksi -->
+      <div class="card card-primary">
+        <div class="card-header">
+          <h3 class="card-title">Informasi Transaksi Barang Keluar</h3>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-3">
+              <div class="form-group">
+                <label>No. Transaksi</label>
+                <input type="text" class="form-control" name="no_transaksi" value="<?= $data['no_transaksi']; ?>" readonly required>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-group">
+                <label>Tanggal Keluar</label>
+                <input type="date" class="form-control" name="tanggal_keluar" value="<?= date('Y-m-d'); ?>" required>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-group">
+                <label>Penerima</label>
+                <input type="text" class="form-control" name="penerima" placeholder="Nama penerima / bagian..." required>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="form-group">
+                <label>Lokasi Tujuan</label>
+                <select name="id_lokasi" class="form-control">
+                  <option value="">-- Pilih Lokasi (Opsional) --</option>
+                  <?php foreach ($data['lokasi'] as $l): ?>
+                    <option value="<?= $l['id_lokasi']; ?>"><?= htmlspecialchars($l['nama_lokasi']); ?></option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Keterangan</label>
+            <textarea name="keterangan" class="form-control" rows="2" placeholder="Keperluan pengeluaran barang..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bagian Detail Barang -->
+      <div class="card card-info">
+        <div class="card-header">
+          <h3 class="card-title">Daftar Barang Keluar</h3>
+          <button type="button" class="btn btn-sm btn-light float-right" id="btnTambahBaris">
+            <i class="fas fa-plus"></i> Tambah Baris Barang
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-bordered" id="tblDetail">
+              <thead>
+                <tr>
+                  <th style="width: 50%;">Barang</th>
+                  <th style="width: 20%;" class="text-center">Stok Tersedia</th>
+                  <th style="width: 20%;">Jumlah Keluar</th>
+                  <th style="width: 10%;" class="text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="bodyDetail">
+                <tr>
+                  <td>
+                    <select name="id_barang[]" class="form-control select-barang" required>
+                      <option value="" data-stok="0">-- Pilih Barang --</option>
+                      <?php foreach ($data['barang'] as $b): ?>
+                        <option value="<?= $b['id_barang']; ?>" data-stok="<?= $b['stok']; ?>">
+                          <?= htmlspecialchars($b['kode_barang'] . ' - ' . $b['nama_barang'] . ' (' . $b['satuan'] . ')'); ?>
+                        </option>
+                      <?php endforeach; ?>
+                    </select>
+                  </td>
+                  <td class="text-center align-middle"><span class="badge badge-info stok-saat-ini">0</span></td>
+                  <td><input type="number" name="jumlah[]" class="form-control input-jumlah" min="1" value="1" required></td>
+                  <td class="text-center align-middle">
+                    <button type="button" class="btn btn-danger btn-sm btn-hapus-baris"><i class="fas fa-trash"></i></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan Transaksi</button>
+          <a href="<?= base_url; ?>/barangkeluar" class="btn btn-secondary">Batal</a>
+        </div>
+      </div>
+    </form>
+  </section>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const bodyDetail = document.getElementById('bodyDetail');
+    const btnTambah  = document.getElementById('btnTambahBaris');
+
+    bodyDetail.addEventListener('change', function(e) {
+        if (e.target.classList.contains('select-barang')) {
+            const opt  = e.target.options[e.target.selectedIndex];
+            const stok = parseInt(opt.getAttribute('data-stok')) || 0;
+            const row  = e.target.closest('tr');
+            const qtyInput = row.querySelector('.input-jumlah');
+
+            row.querySelector('.stok-saat-ini').textContent = stok;
+            qtyInput.max = stok;
+            if (parseInt(qtyInput.value) > stok) {
+                qtyInput.value = stok > 0 ? stok : 1;
+            }
+        }
+    });
+
+    btnTambah.addEventListener('click', function() {
+        const firstRow = bodyDetail.querySelector('tr');
+        const newRow   = firstRow.cloneNode(true);
+        newRow.querySelector('.select-barang').value = '';
+        newRow.querySelector('.stok-saat-ini').textContent = '0';
+        newRow.querySelector('.input-jumlah').value = '1';
+        newRow.querySelector('.input-jumlah').removeAttribute('max');
+        bodyDetail.appendChild(newRow);
+    });
+
+    bodyDetail.addEventListener('click', function(e) {
+        const btn = e.target.closest('.btn-hapus-baris');
+        if (btn) {
+            if (bodyDetail.querySelectorAll('tr').length > 1) {
+                btn.closest('tr').remove();
+            } else {
+                alert('Minimal harus ada 1 baris barang dalam transaksi!');
+            }
+        }
+    });
+});
+</script>
