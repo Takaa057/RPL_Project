@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIFIN — Dokumentasi Pelepasan & Pemeliharaan (RPL Pertemuan 14)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Pengaturan cetak agar rapi saat diekspor ke PDF / Print */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: #ffffff !important;
+                color: #0f172a !important;
+            }
+            .print-full {
+                margin-left: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+            .shadow-sm, .shadow-md, .shadow-lg {
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Modal Detail / Edit Keputusan CAB -->
+    <div id="crModal" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl border border-slate-200 p-6">
+            <div class="flex items-start justify-between border-b border-slate-100 pb-4 mb-4">
+                <div>
+                    <span id="modalCrNumber" class="inline-block px-2.5 py-1 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 mb-1">CR-2026-001</span>
+                    <h3 id="modalCrTitle" class="text-lg font-bold text-slate-900">Judul Perubahan</h3>
+                </div>
+                <button onclick="closeCrModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <div>
+                        <p class="text-xs text-slate-500">Tanggal Pengajuan</p>
+                        <p id="modalCrDate" class="font-medium text-slate-800">-</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500">Nama Pemohon & Unit Kerja</p>
+                        <p id="modalCrRequester" class="font-medium text-slate-800">-</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500">Jenis Pemeliharaan / Perubahan</p>
+                        <p id="modalCrType" class="font-medium text-slate-800">-</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500">Prioritas</p>
+                        <p id="modalCrPriority" class="font-medium text-slate-800">-</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold text-slate-700 mb-1">Deskripsi Perubahan</h4>
+                    <p id="modalCrDesc" class="text-slate-600 bg-white p-3 rounded-xl border border-slate-200 leading-relaxed">-</p>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold text-slate-700 mb-1">Analisis Dampak (Teknis, Biaya, Waktu, Risiko)</h4>
+                    <p id="modalCrImpact" class="text-slate-600 bg-white p-3 rounded-xl border border-slate-200 leading-relaxed">-</p>
+                </div>
+
+                <div class="border-t border-slate-100 pt-4">
+                    <h4 class="font-semibold text-slate-800 mb-2">Keputusan Change Advisory Board (CAB)</h4>
+                    <div class="grid grid-cols-3 gap-2 mb-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="modalCabDecision" value="Diterima" class="peer sr-only">
+                            <div class="text-center py-2 px-3 rounded-xl border border-slate-200 peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-700 font-medium transition">
+                                Diterima
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="modalCabDecision" value="Ditunda" class="peer sr-only">
+                            <div class="text-center py-2 px-3 rounded-xl border border-slate-200 peer-checked:bg-amber-50 peer-checked:border-amber-500 peer-checked:text-amber-700 font-medium transition">
+                                Ditunda
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="modalCabDecision" value="Ditolak" class="peer sr-only">
+                            <div class="text-center py-2 px-3 rounded-xl border border-slate-200 peer-checked:bg-rose-50 peer-checked:border-rose-500 peer-checked:text-rose-700 font-medium transition">
+                                Ditolak
+                            </div>
+                        </label>
+                    </div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Catatan CAB & Target Versi Rilis</label>
+                    <textarea id="modalCabNotes" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Alasan keputusan CAB..."></textarea>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-6 pt-4 border-t border-slate-100">
+                <button onclick="deleteCurrentCr()" class="px-4 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition">
+                    Hapus CR
+                </button>
+                <div class="flex gap-2">
+                    <button onclick="closeCrModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition">
+                        Batal
+                    </button>
+                    <button onclick="saveCrDecision()" class="px-4 py-2 text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 rounded-xl shadow-xs transition">
+                        Simpan Keputusan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Layout Wrapper -->
+    <div class="min-h-screen flex flex-col lg:flex-row">
+
+        <!-- Sidebar Navigasi -->
+        <aside class="w-full lg:w-72 bg-slate-900 text-white flex-shrink-0 flex flex-col justify-between no-print">
+            <div>
+                <!-- Brand Header -->
+                <div class="p-6 border-b border-slate-800">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-bold text-lg shadow-md">
+                            SF
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-base tracking-tight text-white">SIFIN Release & Ops</h1>
+                            <p class="text-xs text-slate-400">RPL Pertemuan 14 • Kelompok 1</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 p-3 rounded-xl bg-slate-800/80 border border-slate-700/60 text-xs text-slate-300 space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Proyek:</span>
+                            <span class="font-medium text-white">SIFIN (Sekolah)</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Stack:</span>
+                            <span class="font-medium text-blue-300">PHP 8 MVC • MySQL</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Dosen:</span>
+                            <span class="font-medium text-slate-200">Fajar Sidqi, M.Kom</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Prodi:</span>
+                            <span class="font-medium text-slate-200">D3 MI PSDKU Pelalawan</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Menu -->
+                <nav class="p-4 space-y-1.5" aria-label="Menu Utama">
+                    <button onclick="switchTab('daftar-crf')" id="nav-daftar-crf" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium transition bg-blue-600 text-white">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="list-checks" class="w-4 h-4"></i>
+                            Daftar CRF
+                        </span>
+                        <span id="badge-cr-count" class="px-2 py-0.5 text-xs rounded-full bg-white/20 text-white">5</span>
+                    </button>
+
+                    <button onclick="switchTab('form-crf')" id="nav-form-crf" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                        <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                        Form CRF (Pengajuan)
+                    </button>
+
+                    <button onclick="switchTab('maintenance-log')" id="nav-maintenance-log" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="wrench" class="w-4 h-4"></i>
+                            Maintenance Log
+                        </span>
+                        <span id="badge-log-count" class="px-2 py-0.5 text-xs rounded-full bg-slate-800 text-slate-300">6</span>
+                    </button>
+
+                    <button onclick="switchTab('changelog')" id="nav-changelog" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="git-commit-horizontal" class="w-4 h-4"></i>
+                            CHANGELOG / Rilis
+                        </span>
+                        <span id="badge-ver-latest" class="px-2 py-0.5 text-xs rounded-full bg-emerald-500/20 text-emerald-300">v1.1.0</span>
+                    </button>
+
+                    <button onclick="switchTab('deployment-rollback')" id="nav-deployment-rollback" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="rocket" class="w-4 h-4"></i>
+                            Deployment & Rollback
+                        </span>
+                        <span id="badge-deploy-pct" class="px-2 py-0.5 text-xs rounded-full bg-slate-800 text-blue-300">100%</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Sidebar Footer Actions -->
+            <div class="p-4 border-t border-slate-800 space-y-2">
+                <button onclick="window.print()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    Cetak / Simpan PDF
+                </button>
+                <button onclick="confirmResetData()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-700 hover:bg-rose-950/50 hover:border-rose-800 text-xs font-medium text-slate-400 hover:text-rose-300 transition">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    Reset Data Default SIFIN
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full print-full">
+
+            <!-- Top Summary Header -->
+            <header class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-5">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-blue-600 uppercase tracking-wider mb-1">
+                        <span>Rekayasa Perangkat Lunak • Pertemuan 14</span>
+                        <span class="text-slate-300">•</span>
+                        <span id="headerActiveReleaseBadge" class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 normal-case font-mono">Rilis Aktif: v1.1.0</span>
+                    </div>
+                    <h2 id="pageTitle" class="text-2xl font-bold text-slate-900">Daftar Permintaan Perubahan (CRF)</h2>
+                    <p id="pageSubtitle" class="text-sm text-slate-500 mt-0.5">Pengelolaan Change Request berdasarkan hasil System Testing (ST), UAT, dan Telaah Kode SIFIN.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <button onclick="exportJsonData()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium shadow-xs transition">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        Ekspor JSON
+                    </button>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium shadow-xs transition cursor-pointer">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                        Impor JSON
+                        <input type="file" id="importJsonInput" accept=".json" onchange="importJsonData(event)" class="hidden">
+                    </label>
+                    <button onclick="confirmResetData()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-700 text-xs font-medium shadow-xs transition">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        Reset Awal
+                    </button>
+                    <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium shadow-xs transition">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                        Cetak / PDF
+                    </button>
+                    <button onclick="switchTab('form-crf')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        Ajukan CR Baru
+                    </button>
+                </div>
+            </header>
+
+            <!-- Ringkasan Statistik Cepat -->
+            <section class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-slate-500">Total Change Request</span>
+                        <span class="p-2 rounded-xl bg-blue-50 text-blue-600"><i data-lucide="file-text" class="w-4 h-4"></i></span>
+                    </div>
+                    <p id="statTotalCr" class="text-2xl font-bold text-slate-900 mt-2">5</p>
+                    <p id="statAcceptedCr" class="text-xs text-emerald-600 mt-1 font-medium">4 Diterima • 1 Ditunda</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-slate-500">Kesiapan Deployment</span>
+                        <span class="p-2 rounded-xl bg-sky-50 text-sky-600"><i data-lucide="check-square" class="w-4 h-4"></i></span>
+                    </div>
+                    <p id="statDeployReady" class="text-2xl font-bold text-slate-900 mt-2">100%</p>
+                    <p id="statDeployDesc" class="text-xs text-slate-500 mt-1">Checklist rilis v1.0.1</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-slate-500">Aktivitas Pemeliharaan</span>
+                        <span class="p-2 rounded-xl bg-indigo-50 text-indigo-600"><i data-lucide="activity" class="w-4 h-4"></i></span>
+                    </div>
+                    <p id="statTotalLogs" class="text-2xl font-bold text-slate-900 mt-2">6</p>
+                    <p class="text-xs text-slate-500 mt-1">Tercatat pada Maintenance Log</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-slate-500">Versi Rilis Saat Ini</span>
+                        <span class="p-2 rounded-xl bg-emerald-50 text-emerald-600"><i data-lucide="tag" class="w-4 h-4"></i></span>
+                    </div>
+                    <p id="statCurrentVer" class="text-2xl font-bold text-slate-900 mt-2">v1.1.0</p>
+                    <p class="text-xs text-slate-500 mt-1">Skema SemVer (MAJOR.MINOR.PATCH)</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs col-span-2 lg:col-span-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-slate-500">Hasil UAT SIFIN</span>
+                        <span class="p-2 rounded-xl bg-amber-50 text-amber-600"><i data-lucide="users" class="w-4 h-4"></i></span>
+                    </div>
+                    <p class="text-2xl font-bold text-slate-900 mt-2">80%</p>
+                    <p class="text-xs text-slate-500 mt-1">4/5 Responden Diterima (UAT)</p>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- TAB 1: DAFTAR CRF (CHANGE REQUEST LIST)                               -->
+            <!-- ===================================================================== -->
+            <section id="tab-daftar-crf" class="tab-content space-y-4">
+                <!-- Filter & Search Bar -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between no-print">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                        <input type="text" id="crSearchInput" onkeyup="renderCrTable()" placeholder="Cari nomor CR, judul perubahan, atau nama pemohon..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <select id="crFilterType" onchange="renderCrTable()" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="ALL">Semua Jenis</option>
+                            <option value="Corrective">Corrective (Perbaikan Bug)</option>
+                            <option value="Adaptive">Adaptive (Penyesuaian)</option>
+                            <option value="Perfective">Perfective (Peningkatan Fitur)</option>
+                            <option value="Preventive">Preventive (Pencegahan)</option>
+                        </select>
+                        <select id="crFilterStatus" onchange="renderCrTable()" class="rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="ALL">Semua Keputusan CAB</option>
+                            <option value="Diterima">Diterima</option>
+                            <option value="Ditunda">Ditunda</option>
+                            <option value="Ditolak">Ditolak</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tabel Daftar CRF -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                    <th class="py-3.5 px-4">Nomor CR</th>
+                                    <th class="py-3.5 px-4">Judul & Sumber Temuan</th>
+                                    <th class="py-3.5 px-4">Pemohon</th>
+                                    <th class="py-3.5 px-4">Jenis</th>
+                                    <th class="py-3.5 px-4">Prioritas</th>
+                                    <th class="py-3.5 px-4">Keputusan CAB</th>
+                                    <th class="py-3.5 px-4 text-right no-print">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="crTableBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Diisi secara dinamis oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="crEmptyState" class="hidden p-10 text-center text-slate-500">
+                        <p class="font-medium">Tidak ada Change Request yang sesuai dengan filter.</p>
+                        <p class="text-xs mt-1">Coba ubah kata kunci pencarian atau tambahkan pengajuan baru.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- TAB 2: FORM CRF (CHANGE REQUEST FORM - SESUAI SLIDE 10 PERTEMUAN 14)   -->
+            <!-- ===================================================================== -->
+            <section id="tab-form-crf" class="tab-content hidden">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden max-w-4xl">
+                    <!-- Header Form bergaya Slide 10 RPL Pertemuan 14 -->
+                    <div class="p-6 border-b-2 border-amber-400 bg-slate-900 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-lg font-bold">Formulir Permintaan Perubahan (Change Request Form)</h3>
+                                <p class="text-xs text-slate-300 mt-0.5">Standar Dokumen Pengelolaan Perubahan — Sistem Informasi Inventory (SIFIN)</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-semibold border border-amber-400/30">CRF-SIFIN</span>
+                        </div>
+                    </div>
+
+                    <form id="crfForm" onsubmit="handleCrSubmit(event)" class="p-6 space-y-5 text-sm">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1.5">Nomor CR <span class="text-rose-500">*</span></label>
+                                <input type="text" id="inputCrNumber" required placeholder="CR-2026-006" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 bg-slate-50 font-mono text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1.5">Tanggal Pengajuan <span class="text-rose-500">*</span></label>
+                                <input type="date" id="inputCrDate" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1.5">Nama Pemohon & Unit Kerja <span class="text-rose-500">*</span></label>
+                                <input type="text" id="inputCrRequester" required placeholder="Contoh: Indra Wijaya (Pimpinan / Wakasek Sarpras)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1.5">Judul Perubahan <span class="text-rose-500">*</span></label>
+                                <input type="text" id="inputCrTitle" required placeholder="Ringkasan singkat perubahan yang diusulkan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1.5">Jenis Perubahan (Ragam Pemeliharaan) <span class="text-rose-500">*</span></label>
+                                <select id="inputCrType" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">— Pilih jenis perubahan —</option>
+                                    <option value="Corrective">Corrective (Perbaikan kesalahan / bug)</option>
+                                    <option value="Adaptive">Adaptive (Penyesuaian lingkungan / PHP / DB)</option>
+                                    <option value="Perfective">Perfective (Penambahan fitur / peningkatan performa)</option>
+                                    <option value="Preventive">Preventive (Refactoring / keamanan / pencegahan)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1.5">Prioritas <span class="text-rose-500">*</span></label>
+                                <select id="inputCrPriority" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">— Pilih prioritas —</option>
+                                    <option value="Rendah">Rendah (Low)</option>
+                                    <option value="Sedang">Sedang (Medium)</option>
+                                    <option value="Tinggi">Tinggi (High)</option>
+                                    <option value="Kritis">Kritis (Urgent / Hotfix)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1.5">Deskripsi Perubahan <span class="text-rose-500">*</span></label>
+                            <textarea id="inputCrDesc" rows="3" required placeholder="Jelaskan apa yang ingin diubah, alasan pengajuan, serta referensi hasil ST/UAT/Code Review..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1.5">Analisis Dampak (Teknis, Biaya, Waktu, Risiko) <span class="text-rose-500">*</span></label>
+                            <textarea id="inputCrImpact" rows="3" required placeholder="Contoh: Teknis: menambah method pada LaporanController & View; Waktu: 2 hari kerja; Biaya: Rp 0 (internal tim); Risiko: rendah, tidak mengubah struktur tabel utama..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-2">Keputusan CAB (Change Advisory Board)</label>
+                                <div class="flex flex-wrap gap-4">
+                                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="inputCabDecision" value="Diterima" checked class="w-4 h-4 text-blue-600 focus:ring-blue-500">
+                                        <span class="font-medium text-emerald-700">Diterima</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="inputCabDecision" value="Ditunda" class="w-4 h-4 text-blue-600 focus:ring-blue-500">
+                                        <span class="font-medium text-amber-700">Ditunda</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="inputCabDecision" value="Ditolak" class="w-4 h-4 text-blue-600 focus:ring-blue-500">
+                                        <span class="font-medium text-rose-700">Ditolak</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block font-semibold text-slate-700 mb-1.5">Catatan CAB</label>
+                                <textarea id="inputCabNotes" rows="2" placeholder="Alasan keputusan CAB dan target versi rilis (misal: Dijadwalkan masuk ke rilis v1.1.0)..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-3 pt-2">
+                            <button type="button" onclick="resetCrForm()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition">
+                                Bersihkan Form
+                            </button>
+                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-xs transition flex items-center gap-2">
+                                <i data-lucide="save" class="w-4 h-4"></i>
+                                Simpan ke Daftar CRF
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- TAB 3: DEPLOYMENT CHECKLIST & ROLLBACK PLAN (SLIDE 09 PERTEMUAN 14)   -->
+            <!-- ===================================================================== -->
+            <section id="tab-deployment-rollback" class="tab-content hidden space-y-6">
+                <!-- Pemilih Versi Rilis -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3 no-print">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 block">Pilih Paket Rilis SIFIN</span>
+                        <p class="text-xs text-slate-400">Periksa daftar periksa penerapan dan rencana rollback per versi rilis.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2" id="deployReleasePills">
+                        <button type="button" onclick="selectDeployRelease('v1.0.0')" id="pill-rel-v1.0.0" class="deploy-pill px-3.5 py-2 rounded-xl text-xs font-semibold border transition">
+                            v1.0.0 (Rilis Awal Produksi)
+                        </button>
+                        <button type="button" onclick="selectDeployRelease('v1.0.1')" id="pill-rel-v1.0.1" class="deploy-pill px-3.5 py-2 rounded-xl text-xs font-semibold border transition">
+                            v1.0.1 (Patch Stabilitas & Validasi)
+                        </button>
+                        <button type="button" onclick="selectDeployRelease('v1.1.0')" id="pill-rel-v1.1.0" class="deploy-pill px-3.5 py-2 rounded-xl text-xs font-semibold border transition">
+                            v1.1.0 (Minor Laporan & Keamanan CSRF)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Banner Metadata Rilis & Progress Bar -->
+                <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-xs border border-slate-800">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pb-5 border-b border-slate-800 text-sm">
+                        <div>
+                            <span class="text-xs text-slate-400 block">Versi Rilis</span>
+                            <span id="deployMetaVersion" class="font-mono font-bold text-lg text-blue-400">v1.0.1</span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-400 block">Skala Rilis</span>
+                            <span id="deployMetaScale" class="font-semibold text-white">Patch (Perbaikan Bug)</span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-400 block">Strategi Penerapan</span>
+                            <span id="deployMetaStrategy" class="font-semibold text-emerald-300">Bertahap (Phased Rollout)</span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-400 block">Target Lingkungan</span>
+                            <span id="deployMetaEnv" class="font-medium text-slate-200">Apache • PHP 8 • MySQL (sifin)</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <div class="flex items-center justify-between text-xs mb-1.5">
+                            <span class="font-medium text-slate-300">Progres Kesiapan Deployment Checklist</span>
+                            <span id="deployProgressLabel" class="font-mono font-bold text-emerald-400">7 / 7 Langkah (100%)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="deployProgressBar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bagian A: Deployment Checklist -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                                <i data-lucide="clipboard-check" class="w-5 h-5 text-blue-600"></i>
+                                Bagian A — Deployment Checklist (<span id="checklistHeaderVer" class="font-mono">v1.0.1</span>)
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Daftar periksa kendali penerapan sebelum, saat, dan sesudah rilis ke lingkungan produksi SIFIN.</p>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                    <th class="py-3 px-4 w-12">No</th>
+                                    <th class="py-3 px-4">Langkah Penerapan</th>
+                                    <th class="py-3 px-4">Detail Teknis SIFIN</th>
+                                    <th class="py-3 px-4 w-28">PIC</th>
+                                    <th class="py-3 px-4 w-36 text-center">Status</th>
+                                    <th class="py-3 px-4 w-16 text-right no-print">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="deployChecklistBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Diisi secara dinamis oleh JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Form Tambah Langkah Checklist Kustom -->
+                    <form onsubmit="handleAddChecklistItem(event)" class="p-4 bg-slate-50 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-sm no-print">
+                        <div class="sm:col-span-4">
+                            <input type="text" id="newCheckStep" required placeholder="Langkah baru (misal: Uji cetak laporan PDF)..." class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div class="sm:col-span-5">
+                            <input type="text" id="newCheckDetail" required placeholder="Detail teknis verifikasi pada SIFIN..." class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <select id="newCheckPic" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="DBA">DBA</option>
+                                <option value="Dev Lead">Dev Lead</option>
+                                <option value="DevOps">DevOps</option>
+                                <option value="QA">QA</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-1">
+                            <button type="submit" class="w-full h-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs transition">
+                                + Tambah
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Bagian B: Rollback Plan Card -->
+                <div class="bg-white rounded-2xl border border-rose-200 shadow-xs overflow-hidden">
+                    <div class="p-5 bg-rose-50/70 border-b border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-bold text-rose-950 text-base flex items-center gap-2">
+                                <i data-lucide="shield-alert" class="w-5 h-5 text-rose-600"></i>
+                                Bagian B — Rollback Plan (Rencana Pemulihan Darurat SIFIN)
+                            </h3>
+                            <p class="text-xs text-rose-700 mt-0.5">Prosedur pembatalan penerapan apabila rilis menimbulkan gangguan kritis di lingkungan produksi.</p>
+                        </div>
+                        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold shadow-xs">
+                            <i data-lucide="clock" class="w-4 h-4"></i>
+                            Batas Waktu Pemulihan (RTO): Maksimal 30 Menit
+                        </div>
+                    </div>
+
+                    <div class="p-6 space-y-5 text-sm">
+                        <!-- Alert Box Pemicu Rollback -->
+                        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-950">
+                            <h4 class="font-bold text-xs uppercase tracking-wider text-amber-800 mb-2 flex items-center gap-1.5">
+                                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
+                                Pemicu Rollback (Trigger Conditions)
+                            </h4>
+                            <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm text-amber-900">
+                                <li>Terjadi <strong>error fatal PHP / koneksi database</strong> atau HTTP 500 yang memengaruhi <strong>&gt; 5%</strong> aktivitas pengguna.</li>
+                                <li>Ditemukan <strong>selisih atau korupsi data stok</strong> pada tabel <code class="font-mono bg-amber-100 px-1 rounded">barang</code>, <code class="font-mono bg-amber-100 px-1 rounded">barang_masuk</code>, <code class="font-mono bg-amber-100 px-1 rounded">barang_keluar</code>, atau <code class="font-mono bg-amber-100 px-1 rounded">peminjaman</code>.</li>
+                                <li>Kegagalan verifikasi <strong>proteksi rute/sesi login</strong> atau kegagalan skenario uji utama pascarilis (SIT smoke test gagal).</li>
+                            </ul>
+                        </div>
+
+                        <!-- 5 Tahap Langkah Rollback -->
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-xs uppercase tracking-wider mb-3">Prosedur Langkah Rollback (5 Tahap Terkendali)</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+                                    <div>
+                                        <span class="inline-block px-2 py-0.5 rounded-md bg-slate-800 text-white font-mono text-xs font-bold mb-2">Tahap 1</span>
+                                        <h5 class="font-bold text-slate-900 text-xs mb-1">Hentikan Layanan Sementara</h5>
+                                        <p class="text-xs text-slate-600 leading-relaxed">Aktifkan halaman <em>maintenance mode</em> pada server web agar tidak ada transaksi baru masuk selama pemulihan.</p>
+                                    </div>
+                                    <span class="mt-3 pt-2 border-t border-slate-200 text-[11px] font-semibold text-blue-700">PIC: DevOps</span>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+                                    <div>
+                                        <span class="inline-block px-2 py-0.5 rounded-md bg-slate-800 text-white font-mono text-xs font-bold mb-2">Tahap 2</span>
+                                        <h5 class="font-bold text-slate-900 text-xs mb-1">Pulihkan Backup Database</h5>
+                                        <p class="text-xs text-slate-600 leading-relaxed">Restore snapshot database <code class="font-mono text-[11px]">sifin</code> terakhir sebelum deployment menggunakan berkas cadangan <code class="font-mono text-[11px]">.sql</code>.</p>
+                                    </div>
+                                    <span class="mt-3 pt-2 border-t border-slate-200 text-[11px] font-semibold text-blue-700">PIC: DBA</span>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+                                    <div>
+                                        <span class="inline-block px-2 py-0.5 rounded-md bg-slate-800 text-white font-mono text-xs font-bold mb-2">Tahap 3</span>
+                                        <h5 class="font-bold text-slate-900 text-xs mb-1">Deploy Ulang Versi Stabil</h5>
+                                        <p class="text-xs text-slate-600 leading-relaxed">Kembalikan kode aplikasi ke tag rilis stabil sebelumnya (misal <code class="font-mono text-[11px]">v1.0.0</code>) serta cek <code class="font-mono text-[11px]">config.php</code> dan <code class="font-mono text-[11px]">.htaccess</code>.</p>
+                                    </div>
+                                    <span class="mt-3 pt-2 border-t border-slate-200 text-[11px] font-semibold text-blue-700">PIC: DevOps & Dev Lead</span>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+                                    <div>
+                                        <span class="inline-block px-2 py-0.5 rounded-md bg-slate-800 text-white font-mono text-xs font-bold mb-2">Tahap 4</span>
+                                        <h5 class="font-bold text-slate-900 text-xs mb-1">Verifikasi Sistem Pasca-Rollback</h5>
+                                        <p class="text-xs text-slate-600 leading-relaxed">Jalankan uji cepat halaman login, proteksi sesi, daftar stok barang, dan alur peminjaman untuk memastikan normal.</p>
+                                    </div>
+                                    <span class="mt-3 pt-2 border-t border-slate-200 text-[11px] font-semibold text-blue-700">PIC: QA</span>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+                                    <div>
+                                        <span class="inline-block px-2 py-0.5 rounded-md bg-slate-800 text-white font-mono text-xs font-bold mb-2">Tahap 5</span>
+                                        <h5 class="font-bold text-slate-900 text-xs mb-1">Pengumuman & Catat Log</h5>
+                                        <p class="text-xs text-slate-600 leading-relaxed">Informasikan pemulihan layanan ke Admin, Petugas, dan Pimpinan, lalu catat akar masalah di <em>Maintenance Log</em>.</p>
+                                    </div>
+                                    <span class="mt-3 pt-2 border-t border-slate-200 text-[11px] font-semibold text-blue-700">PIC: Dev Lead</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- TAB 4: MAINTENANCE LOG (SLIDE 11 PERTEMUAN 14)                        -->
+            <!-- ===================================================================== -->
+            <section id="tab-maintenance-log" class="tab-content hidden space-y-6">
+                <!-- Proporsi Ragam Pemeliharaan -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-semibold text-rose-600">Corrective</span>
+                            <p class="text-[11px] text-slate-500">Perbaikan Bug</p>
+                        </div>
+                        <span id="countCorrective" class="text-xl font-bold text-slate-800">0</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-semibold text-purple-600">Adaptive</span>
+                            <p class="text-[11px] text-slate-500">Penyesuaian Lingkungan</p>
+                        </div>
+                        <span id="countAdaptive" class="text-xl font-bold text-slate-800">0</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-semibold text-blue-600">Perfective</span>
+                            <p class="text-[11px] text-slate-500">Peningkatan Fitur</p>
+                        </div>
+                        <span id="countPerfective" class="text-xl font-bold text-slate-800">0</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs font-semibold text-emerald-600">Preventive</span>
+                            <p class="text-[11px] text-slate-500">Pencegahan & Keamanan</p>
+                        </div>
+                        <span id="countPreventive" class="text-xl font-bold text-slate-800">0</span>
+                    </div>
+                </div>
+
+                <!-- Form Tambah Catatan Maintenance Log -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs no-print">
+                    <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-blue-600"></i>
+                        Tambah Catatan Aktivitas Pemeliharaan Baru
+                    </h3>
+                    <form onsubmit="handleLogSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-sm">
+                        <div class="lg:col-span-2">
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal</label>
+                            <input type="date" id="logDate" required class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div class="lg:col-span-2">
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Jenis</label>
+                            <select id="logType" required class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="Corrective">Corrective</option>
+                                <option value="Perfective">Perfective</option>
+                                <option value="Preventive">Preventive</option>
+                                <option value="Adaptive">Adaptive</option>
+                            </select>
+                        </div>
+                        <div class="lg:col-span-4">
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Deskripsi Aktivitas Pemeliharaan</label>
+                            <input type="text" id="logDesc" required placeholder="Contoh: Menambah fitur ekspor PDF laporan stok..." class="w-full rounded-xl border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div class="lg:col-span-2">
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Pelaku (Tim SIFIN)</label>
+                            <select id="logActor" required class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="M. Aldhira Dwiki Bagaskara">M. Aldhira Dwiki B.</option>
+                                <option value="Rocky Harafanni Harahap">Rocky Harafanni H.</option>
+                                <option value="Maria Fransiska Tumanggor">Maria Fransiska T.</option>
+                                <option value="M. Farel">M. Farel</option>
+                                <option value="M. Fikri Herdiansyah">M. Fikri Herdiansyah</option>
+                                <option value="Tim QA Kelompok 1">Tim QA Kelompok 1</option>
+                            </select>
+                        </div>
+                        <div class="lg:col-span-2 flex items-end gap-2">
+                            <div class="flex-1">
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Versi</label>
+                                <input type="text" id="logVersion" placeholder="v1.1.0" required class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium transition">
+                                Catat
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Tabel Maintenance Log -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-sm">Log Aktivitas Pemeliharaan Sistem Inventaris (SIFIN)</h3>
+                            <p class="text-xs text-slate-500">Dasar analisis tren pemeliharaan, evaluasi beban kerja, dan bukti audit perubahan sistem.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 no-print">
+                            <input type="text" id="logSearchInput" onkeyup="renderMaintenanceTable()" placeholder="Cari deskripsi atau pelaku..." class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <select id="logFilterType" onchange="renderMaintenanceTable()" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs bg-white">
+                                <option value="ALL">Semua Jenis Pemeliharaan</option>
+                                <option value="Corrective">Corrective</option>
+                                <option value="Adaptive">Adaptive</option>
+                                <option value="Perfective">Perfective</option>
+                                <option value="Preventive">Preventive</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+                                    <th class="py-3 px-4">Tanggal</th>
+                                    <th class="py-3 px-4">Jenis</th>
+                                    <th class="py-3 px-4">Deskripsi Aktivitas</th>
+                                    <th class="py-3 px-4">Pelaku</th>
+                                    <th class="py-3 px-4">Versi Rilis</th>
+                                    <th class="py-3 px-4 text-right no-print">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="maintenanceTableBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Diisi dinamis oleh JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================================== -->
+            <!-- TAB 5: CHANGELOG / RELEASE NOTES (SEMVER - SLIDE 04 & 08)             -->
+            <!-- ===================================================================== -->
+            <section id="tab-changelog" class="tab-content hidden space-y-6">
+                <!-- SemVer Legend Banner -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900">Aturan Semantic Versioning (<span class="font-mono text-blue-600">MAJOR.MINOR.PATCH</span>)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Setiap rilis versi SIFIN wajib dicatat pada <code class="font-mono bg-slate-100 px-1 rounded">CHANGELOG.md</code> agar jejak perubahan tertelusur.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 no-print">
+                            <button onclick="copyChangelogText()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                Salin Markdown CHANGELOG.md
+                            </button>
+                            <button onclick="toggleNewReleaseForm()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-medium text-white transition">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                Tambah Rilis Baru
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200">
+                            <span class="font-mono font-bold text-rose-700">MAJOR (X.0.0)</span>
+                            <p class="text-slate-600 mt-1">Perubahan arsitektur/skema besar yang tidak kompatibel ke belakang (<em>breaking change</em>), mis. perubahan fundamental skema DB.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200">
+                            <span class="font-mono font-bold text-blue-700">MINOR (1.X.0)</span>
+                            <p class="text-slate-600 mt-1">Penambahan fitur baru (seperti ekspor laporan pimpinan CSV/PDF atau RBAC) yang tetap kompatibel dengan versi sebelumnya (mis. <code class="font-mono">v1.1.0</code>).</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                            <span class="font-mono font-bold text-emerald-700">PATCH (1.0.X)</span>
+                            <p class="text-slate-600 mt-1">Perbaikan <em>bug</em>, validasi stok, pesan Flasher, dan proteksi keamanan tanpa menambah fitur baru (mis. <code class="font-mono">v1.0.1</code>).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Tambah Rilis Baru (Collapsible) -->
+                <div id="newReleaseFormBox" class="hidden bg-white p-5 rounded-2xl border border-blue-200 shadow-xs no-print">
+                    <h3 class="font-bold text-slate-800 text-sm mb-3">Buat Catatan Rilis Baru (Release Notes)</h3>
+                    <form onsubmit="handleReleaseSubmit(event)" class="space-y-4 text-sm">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Nomor Versi (SemVer)</label>
+                                <input type="text" id="relVersion" required placeholder="v1.1.1" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal Rilis</label>
+                                <input type="date" id="relDate" required class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Skala Rilis</label>
+                                <select id="relScale" required class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white">
+                                    <option value="Patch (Perbaikan Bug)">Patch (Perbaikan Bug)</option>
+                                    <option value="Minor (Fitur Baru Kompatibel)">Minor (Fitur Baru Kompatibel)</option>
+                                    <option value="Major (Perubahan Besar)">Major (Perubahan Besar)</option>
+                                    <option value="Hotfix (Perbaikan Mendesak)">Hotfix (Perbaikan Mendesak)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Fitur Baru / Peningkatan (pisahkan per baris)</label>
+                                <textarea id="relFeatures" rows="3" placeholder="Tambah filter laporan per lokasi gudang..." class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Perbaikan Bug / Keamanan (pisahkan per baris)</label>
+                                <textarea id="relFixes" rows="3" placeholder="Perbaiki validasi jumlah barang keluar..." class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">Catatan Kompatibilitas & Strategi Penerapan</label>
+                            <input type="text" id="relNotes" required placeholder="Tidak ada breaking change. Diterapkan dengan strategi bertahap." class="w-full rounded-xl border border-slate-300 px-3 py-2">
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" onclick="toggleNewReleaseForm()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-medium">Batal</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-medium hover:bg-blue-700">Terbitkan ke CHANGELOG</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Timeline Daftar Rilis -->
+                <div id="changelogTimeline" class="space-y-4">
+                    <!-- Diisi dinamis oleh JS -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // =========================================================================
+        // DATA AWAL SIFIN (BERDASARKAN LAPORAN KELOMPOK 1 & MATERI RPL PERTEMUAN 14)
+        // =========================================================================
+        const STORAGE_KEY = 'sifin_rpl14_v3';
+
+        const defaultData = {
+            selectedDeployVersion: 'v1.0.1',
+            changeRequests: [
+                {
+                    id: 'CR-2026-001',
+                    date: '2026-11-30',
+                    requester: 'Indra Wijaya & Juliana Sari (Pimpinan / Wakasek Sarpras)',
+                    title: 'Modul Cetak/Ekspor Laporan Rekapitulasi Pimpinan (CSV & PDF)',
+                    type: 'Perfective',
+                    priority: 'Tinggi',
+                    description: 'Berdasarkan hasil wawancara UAT Pimpinan, responden menyatakan belum tersedianya fitur cetak/unduh laporan resmi (rekap stok aset, barang masuk/keluar, dan riwayat peminjaman) untuk pengawasan berkala tanpa membuka banyak menu.',
+                    impact: 'Teknis: Menambah LaporanController, query rekapitulasi pada BarangModel/PeminjamanModel, serta tombol ekspor PDF/CSV di View. Waktu: 3 hari kerja. Biaya: Rp 0 (pengembangan internal tim). Risiko: Rendah, tidak mengubah struktur tabel utama.',
+                    decision: 'Diterima',
+                    cabNotes: 'Dijadwalkan masuk rilis minor v1.1.0 untuk memenuhi kebutuhan pengawasan pimpinan.'
+                },
+                {
+                    id: 'CR-2026-002',
+                    date: '2026-11-30',
+                    requester: 'Budi Hartono (Petugas / Operator Inventaris)',
+                    title: 'Penyempurnaan Validasi & Konsistensi Logika Stok Transaksi',
+                    type: 'Corrective',
+                    priority: 'Tinggi',
+                    description: 'Menindaklanjuti temuan UAT Operator dan Code Review agar pembaruan stok pada transaksi barang masuk, barang keluar, dan peminjaman dibungkus transaksi PDO (beginTransaction, commit, rollBack) serta menolak input melebihi stok.',
+                    impact: 'Teknis: Penambahan method transaksi pada core/Database.php serta pembaruan BarangMasukModel, BarangKeluarModel, dan PeminjamanModel. Waktu: 1,5 hari kerja. Risiko: Sedang pada alur stok, wajib lulus uji regresi IT-09 s.d. IT-16.',
+                    decision: 'Diterima',
+                    cabNotes: 'Masuk rilis patch v1.0.1 untuk menjamin akurasi stok di seluruh skenario transaksi.'
+                },
+                {
+                    id: 'CR-2026-003',
+                    date: '2026-11-30',
+                    requester: 'Budi Santoso & Siti Rahmawati (Administrator & Operator)',
+                    title: 'Kejelasan Pesan Flasher & Indikator Status Pengembalian Peminjaman',
+                    type: 'Perfective',
+                    priority: 'Sedang',
+                    description: 'Memperjelas pesan notifikasi kesalahan validasi (Flasher), mencegah peringatan Undefined array key saat sesi belum ada di PHP 8, serta mempertegas badge status pengembalian pinjaman.',
+                    impact: 'Teknis: Pembaruan pada core/Flasher.php, pengecekan isset($_SESSION) terpusat di Controller induk, serta tampilan badge status di view peminjaman. Waktu: 1 hari kerja. Risiko: Sangat rendah.',
+                    decision: 'Diterima',
+                    cabNotes: 'Masuk rilis patch v1.0.1 bersama perbaikan validasi stok.'
+                },
+                {
+                    id: 'CR-2026-004',
+                    date: '2026-11-30',
+                    requester: 'Tim Pengembang (Hasil Telaah Kode / Code Review)',
+                    title: 'Pengamanan Hapus Data dengan POST + Token CSRF & Escape XSS',
+                    type: 'Preventive',
+                    priority: 'Tinggi',
+                    description: 'Menutup temuan prioritas tinggi pada Telaah Kode (Bab 2.6): mengubah aksi hapus data dari tautan GET (/barang/hapus/{id}) menjadi formulir POST dilengkapi token CSRF, menerapkan htmlspecialchars() pada keluaran view, serta session_regenerate_id(true).',
+                    impact: 'Teknis: Perubahan tombol hapus menjadi form POST + validasi token CSRF pada controller master/barang serta sanitasi output HTML. Waktu: 1,5 hari kerja. Risiko: Rendah.',
+                    decision: 'Diterima',
+                    cabNotes: 'Masuk rilis patch keamanan v1.0.1 untuk menutup kerentanan CSRF dan XSS.'
+                },
+                {
+                    id: 'CR-2026-005',
+                    date: '2026-11-30',
+                    requester: 'Administrator & Pimpinan Sekolah',
+                    title: 'Implementasi Role-Based Access Control (RBAC) Multi-Peran',
+                    type: 'Adaptive',
+                    priority: 'Sedang',
+                    description: 'Memisahkan hak akses secara tegas antara Administrator (akses penuh), Petugas/Operator (transaksi operasional tanpa kelola user), dan Pimpinan (hanya pantau ringkasan & cetak laporan).',
+                    impact: 'Teknis: Penambahan kolom role pada tabel users, middleware otorisasi per controller, serta pengujian matriks akses setiap peran. Waktu: 4 hari kerja. Risiko: Sedang, memerlukan penyesuaian tabel users.',
+                    decision: 'Ditunda',
+                    cabNotes: 'Ditunda ke rilis minor v1.1.0 agar fokus v1.0.1 terselesaikan lebih cepat dan stabil.'
+                }
+            ],
+            deployments: {
+                'v1.0.0': {
+                    version: 'v1.0.0',
+                    scale: 'Major (Rilis Awal Produksi)',
+                    strategy: 'Bertahap (Phased Rollout)',
+                    environment: 'Apache • PHP 8 • MySQL (sifin)',
+                    items: [
+                        { id: 101, step: 'Inisialisasi & Impor Skema Database 15 Tabel', detail: 'Membuat database sifin di MySQL/phpMyAdmin, mengimpor skema relasional & indeks PK/FK, serta membuat akun administrator awal.', pic: 'DBA', done: true },
+                        { id: 102, step: 'Konfigurasi Environment & Kredensial DB', detail: 'Menyesuaikan konstanta BASE_URL, DB_HOST, DB_USER, DB_PASS, dan DB_NAME pada berkas app/config/config.php.', pic: 'Dev Lead', done: true },
+                        { id: 103, step: 'Pengamanan Direktori Aplikasi (.htaccess)', detail: 'Memastikan berkas app/.htaccess berisi Options -Indexes untuk memblokir akses langsung ke daftar folder internal.', pic: 'DevOps', done: true },
+                        { id: 104, step: 'Deploy Kode Sumber MVC & Aset AdminLTE', detail: 'Menempatkan folder app/ dan public/ ke direktori root server web produksi dan mengatur izin baca/tulis direktori.', pic: 'DevOps', done: true },
+                        { id: 105, step: 'Verifikasi Sistem Utuh (SIT) & Pengujian Akses URL', detail: 'Menguji login valid/gagal, proteksi rute tanpa sesi, transaksi barang masuk/keluar/pinjam, serta status 403 pada /sifin/app/.', pic: 'QA', done: true }
+                    ]
+                },
+                'v1.0.1': {
+                    version: 'v1.0.1',
+                    scale: 'Patch (Perbaikan Validasi, Stok & Keamanan)',
+                    strategy: 'Bertahap (Phased Rollout)',
+                    environment: 'Apache • PHP 8 • MySQL (sifin)',
+                    items: [
+                        { id: 201, step: 'Backup Database Produksi & Arsip Kode v1.0.0', detail: 'Melakukan dump database sifin via mysqldump/phpMyAdmin dan mengarsipkan direktori aplikasi v1.0.0 sebelum pembaruan.', pic: 'DBA', done: true },
+                        { id: 202, step: 'Code Freeze & Tagging Versi di Repositori GitHub', detail: 'Membekukan perubahan pada branch main setelah penggabungan PR perbaikan CR-2026-002, CR-2026-003, dan CR-2026-004 serta tag v1.0.1.', pic: 'Dev Lead', done: true },
+                        { id: 203, step: 'Verifikasi Konfigurasi config.php & app/.htaccess', detail: 'Memastikan kredensial koneksi MySQL serta aturan Options -Indexes pada app/.htaccess tidak tertimpa saat proses rilis.', pic: 'DevOps', done: true },
+                        { id: 204, step: 'Deploy Pembaruan Core, Controller & Model ke Produksi', detail: 'Menerapkan pembaruan PDO transaction, validasi sesi PHP 8, pesan Flasher, escape htmlspecialchars(), dan form POST + CSRF.', pic: 'DevOps', done: true },
+                        { id: 205, step: 'Uji Smoke Login, Proteksi Rute & Token CSRF', detail: 'Memverifikasi halaman /login, pengalihan rute tertutup tanpa sesi, penolakan hapus tanpa token CSRF, dan 403 pada /sifin/app/.', pic: 'QA', done: true },
+                        { id: 206, step: 'Uji Regresi Transaksi Stok & Status Pengembalian', detail: 'Menguji alur Barang Masuk, Barang Keluar (termasuk penolakan melebihi stok), serta badge status Peminjaman/Pengembalian.', pic: 'QA', done: true },
+                        { id: 207, step: 'Pemantauan Log Error PHP & Apache 24 Jam Pascarilis', detail: 'Memantau error.log Apache/PHP untuk memastikan tidak ada peringatan Undefined array key maupun kegagalan transaksi.', pic: 'DevOps', done: true }
+                    ]
+                },
+                'v1.1.0': {
+                    version: 'v1.1.0',
+                    scale: 'Minor (Modul Laporan Pimpinan & RBAC)',
+                    strategy: 'Canary Release (Uji Coba Terbatas Sebelum Penuh)',
+                    environment: 'Apache • PHP 8 • MySQL (sifin)',
+                    items: [
+                        { id: 301, step: 'Backup Penuh Database & Snapshot Kode v1.0.1', detail: 'Menyimpan cadangan database sifin dan arsip kode v1.0.1 sebagai titik pemulihan (rollback point) sebelum rilis v1.1.0.', pic: 'DBA', done: true },
+                        { id: 302, step: 'Code Freeze & Migrasi Kolom Role pada Tabel Users', detail: 'Menjalankan skrip migrasi penambahan kolom role (admin, petugas, pimpinan) pada tabel users dengan nilai default aman.', pic: 'DBA', done: true },
+                        { id: 303, step: 'Deploy Paket Rilis v1.1.0 (Laporan CSV/PDF & RBAC)', detail: 'Menerapkan LaporanController, view ekspor PDF/CSV, serta middleware otorisasi peran pada controller SIFIN.', pic: 'DevOps', done: false },
+                        { id: 304, step: 'Uji Coba Canary oleh Pimpinan & Administrator (2 Hari)', detail: 'Menguji fitur cetak/ekspor laporan rekapitulasi bersama responden Pimpinan serta validasi pembatasan hak akses RBAC.', pic: 'QA', done: false },
+                        { id: 305, step: 'Aktivasi Penuh & Pembaruan Panduan Pengguna (SOP)', detail: 'Membuka akses fitur laporan & RBAC ke seluruh pengguna setelah uji canary bebas kendala dan memperbarui dokumen SOP.', pic: 'Dev Lead', done: false }
+                    ]
+                }
+            },
+            maintenanceLogs: [
+                {
+                    id: 1,
+                    date: '2026-11-30',
+                    type: 'Preventive',
+                    description: 'Konfigurasi app/.htaccess (Options -Indexes), hashing password dengan password_verify(), dan pengambilan id_user otomatis dari sesi.',
+                    actor: 'M. Aldhira Dwiki Bagaskara',
+                    version: 'v1.0.0'
+                },
+                {
+                    id: 2,
+                    date: '2026-12-03',
+                    type: 'Corrective',
+                    description: 'Perbaikan validasi pengecekan sesi isset($_SESSION[\'session_login\']) untuk mencegah peringatan Undefined array key pada PHP 8 (CR-2026-003).',
+                    actor: 'Rocky Harafanni Harahap',
+                    version: 'v1.0.1'
+                },
+                {
+                    id: 3,
+                    date: '2026-12-05',
+                    type: 'Corrective',
+                    description: 'Pembungkusan proses simpan transaksi barang masuk, keluar, dan peminjaman dengan transaksi database PDO (beginTransaction, commit, rollBack) agar stok konsisten (CR-2026-002).',
+                    actor: 'M. Fikri Herdiansyah',
+                    version: 'v1.0.1'
+                },
+                {
+                    id: 4,
+                    date: '2026-12-06',
+                    type: 'Perfective',
+                    description: 'Penyempurnaan pesan notifikasi Flasher dan kejelasan badge status pengembalian pada modul peminjaman (CR-2026-003).',
+                    actor: 'Maria Fransiska Tumanggor',
+                    version: 'v1.0.1'
+                },
+                {
+                    id: 5,
+                    date: '2026-12-08',
+                    type: 'Preventive',
+                    description: 'Pengubahan aksi penghapusan data master & transaksi dari GET menjadi POST dengan token CSRF, session_regenerate_id(true), serta escape output htmlspecialchars() (CR-2026-004).',
+                    actor: 'M. Aldhira Dwiki Bagaskara',
+                    version: 'v1.0.1'
+                },
+                {
+                    id: 6,
+                    date: '2026-12-12',
+                    type: 'Adaptive',
+                    description: 'Pengembangan modul ekspor laporan rekapitulasi pimpinan (CSV/PDF) dan penyesuaian skema hak akses multi-peran RBAC (CR-2026-001 & CR-2026-005).',
+                    actor: 'M. Farel',
+                    version: 'v1.1.0'
+                }
+            ],
+            releases: [
+                {
+                    version: 'v1.1.0',
+                    date: '2026-12-15',
+                    scale: 'Minor (Fitur Laporan Pimpinan & RBAC, Kompatibel)',
+                    status: 'Rencana Rilis Minor',
+                    features: [
+                        'Menambahkan modul ekspor/cetak laporan rekapitulasi stok aset dan mutasi barang dalam format CSV dan PDF untuk kebutuhan pengawasan Pimpinan (CR-2026-001).',
+                        'Menerapkan pembagian hak akses berbasis peran (RBAC) untuk Administrator, Petugas/Operator, dan Pimpinan (CR-2026-005).'
+                    ],
+                    fixes: [
+                        'Menyelaraskan tampilan ringkasan dashboard agar informasi aset siap dipantau pimpinan tanpa membuka banyak menu.'
+                    ],
+                    notes: 'Tetap kompatibel dengan data transaksi v1.0.x (non-breaking). Diterapkan menggunakan strategi Canary Release.'
+                },
+                {
+                    version: 'v1.0.1',
+                    date: '2026-12-08',
+                    scale: 'Patch (Perbaikan Validasi, Stok & Keamanan, Kompatibel)',
+                    status: 'Rilis Patch Stabil',
+                    features: [
+                        'Memperjelas tampilan badge status pengembalian dan pesan notifikasi Flasher pada modul transaksi dan peminjaman (CR-2026-003).'
+                    ],
+                    fixes: [
+                        'Menjaga atomisitas pembaruan stok pada transaksi barang masuk, keluar, dan peminjaman menggunakan transaksi PDO (beginTransaction, commit, rollBack) (CR-2026-002).',
+                        'Mengubah seluruh aksi penghapusan data dari metode GET menjadi formulir POST dilengkapi token CSRF serta menambahkan htmlspecialchars() dan session_regenerate_id(true) (CR-2026-004).',
+                        'Mencegah peringatan Undefined array key pada PHP 8 saat variabel sesi belum terdefinisi.'
+                    ],
+                    notes: 'Kompatibel penuh dengan database SIFIN v1.0.0. Seluruh 7 langkah Deployment Checklist telah diverifikasi.'
+                },
+                {
+                    version: 'v1.0.0',
+                    date: '2026-11-30',
+                    scale: 'Major (Rilis Awal / Initial Release)',
+                    status: 'Baseline',
+                    features: [
+                        'Rilis awal Sistem Informasi Inventory (SIFIN) berbasis arsitektur PHP MVC + PDO + MySQL + AdminLTE.',
+                        'Fitur autentikasi pengguna (Login/Logout), proteksi rute berbasis Session, pengamanan folder app/.htaccess, dan pencatatan otomatis id_user.',
+                        'Pengelolaan Data Master (Kategori, Supplier, Lokasi, Barang, User) serta transaksi Barang Masuk, Barang Keluar, dan Peminjaman/Pengembalian.'
+                    ],
+                    fixes: [],
+                    notes: 'Baseline awal sistem setelah penyusunan dokumentasi konstruksi dan pengujian bertingkat (UT, IT, SIT, dan UAT).'
+                }
+            ]
+        };
+
+        let appData = loadData();
+        let activeCrId = null;
+
+        // =========================================================================
+        // MANAJEMEN PENYIMPANAN (LOCALSTORAGE) + EKSPOR / IMPOR JSON
+        // =========================================================================
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (
+                        parsed &&
+                        Array.isArray(parsed.changeRequests) &&
+                        parsed.changeRequests.length > 0 &&
+                        Array.isArray(parsed.maintenanceLogs) &&
+                        Array.isArray(parsed.releases) &&
+                        parsed.deployments
+                    ) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                console.error('Gagal memuat data dari localStorage, memakai data awal:', e);
+            }
+            const fresh = JSON.parse(JSON.stringify(defaultData));
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+            } catch (e) {
+                console.warn('localStorage tidak tersedia:', e);
+            }
+            return fresh;
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                console.error('Gagal menyimpan data ke localStorage:', e);
+            }
+            updateDashboardMetrics();
+        }
+
+        function exportJsonData() {
+            try {
+                const dataStr = JSON.stringify(appData, null, 2);
+                const blob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `sifin-release-maintenance-${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('File cadangan JSON berhasil diunduh.');
+            } catch (e) {
+                console.error('Gagal mengekspor JSON:', e);
+                showToast('Gagal mengekspor data JSON.', 'warning');
+            }
+        }
+
+        function importJsonData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (
+                        imported &&
+                        Array.isArray(imported.changeRequests) &&
+                        Array.isArray(imported.maintenanceLogs) &&
+                        Array.isArray(imported.releases)
+                    ) {
+                        if (!imported.deployments) {
+                            imported.deployments = JSON.parse(JSON.stringify(defaultData.deployments));
+                        }
+                        if (!imported.selectedDeployVersion) {
+                            imported.selectedDeployVersion = 'v1.0.1';
+                        }
+                        appData = imported;
+                        saveData();
+                        renderAll();
+                        showToast('Data JSON berhasil diimpor dan ditampilkan.');
+                    } else {
+                        showToast('Format file JSON tidak sesuai struktur SIFIN.', 'warning');
+                    }
+                } catch (err) {
+                    console.error('Error parsing JSON:', err);
+                    showToast('File JSON rusak atau tidak valid.', 'warning');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function confirmResetData() {
+            const container = document.getElementById('toastContainer');
+            const box = document.createElement('div');
+            box.className = 'bg-slate-900 text-white p-4 rounded-2xl shadow-xl border border-slate-700 max-w-sm text-sm';
+            box.innerHTML = `
+                <p class="font-semibold mb-1">Reset ke Data Default SIFIN?</p>
+                <p class="text-xs text-slate-300 mb-3">Semua perubahan lokal pada CRF, Deployment Checklist, Maintenance Log, dan CHANGELOG akan dikembalikan ke data awal.</p>
+                <div class="flex justify-end gap-2">
+                    <button onclick="this.closest('div.bg-slate-900').remove()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">Batal</button>
+                    <button onclick="executeResetData(this)" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-medium">Ya, Reset</button>
+                </div>
+            `;
+            container.appendChild(box);
+        }
+
+        function executeResetData(btn) {
+            btn.closest('div.bg-slate-900').remove();
+            appData = JSON.parse(JSON.stringify(defaultData));
+            saveData();
+            renderAll();
+            showToast('Data berhasil dikembalikan ke data awal SIFIN.', 'success');
+        }
+
+        // =========================================================================
+        // NAVIGASI TAB & UI HELPERS
+        // =========================================================================
+        const tabMeta = {
+            'daftar-crf': {
+                title: 'Daftar Permintaan Perubahan (CRF)',
+                subtitle: 'Pengelolaan Change Request berdasarkan hasil System Testing (ST), UAT, dan Telaah Kode SIFIN.'
+            },
+            'form-crf': {
+                title: 'Formulir Permintaan Perubahan (CRF)',
+                subtitle: 'Ajukan usulan perbaikan bug, peningkatan fitur, atau penyesuaian sistem sesuai standar RPL Pertemuan 14.'
+            },
+            'deployment-rollback': {
+                title: 'Deployment Checklist & Rollback Plan',
+                subtitle: 'Kendali langkah penerapan rilis ke lingkungan produksi SIFIN serta prosedur pemulihan darurat (RTO <= 30 menit).'
+            },
+            'maintenance-log': {
+                title: 'Maintenance Log SIFIN',
+                subtitle: 'Catatan kronologis aktivitas pemeliharaan (Corrective, Adaptive, Perfective, Preventive) pascarilis.'
+            },
+            'changelog': {
+                title: 'CHANGELOG / Release Notes',
+                subtitle: 'Riwayat versi rilis SIFIN menggunakan standar Semantic Versioning (MAJOR.MINOR.PATCH).'
+            }
+        };
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const activeContent = document.getElementById(`tab-${tabId}`);
+            if (activeContent) activeContent.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+            });
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            if (activeNav) {
+                activeNav.classList.remove('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+                activeNav.classList.add('bg-blue-600', 'text-white');
+            }
+
+            if (tabMeta[tabId]) {
+                document.getElementById('pageTitle').textContent = tabMeta[tabId].title;
+                document.getElementById('pageSubtitle').textContent = tabMeta[tabId].subtitle;
+            }
+
+            if (tabId === 'form-crf') {
+                prepareNextCrForm();
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colorClass = type === 'success'
+                ? 'bg-emerald-600 text-white'
+                : type === 'warning'
+                ? 'bg-amber-600 text-white'
+                : 'bg-slate-800 text-white';
+
+            toast.className = `${colorClass} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function getTypeBadge(type) {
+            const styles = {
+                'Corrective': 'bg-rose-50 text-rose-700 border-rose-200',
+                'Adaptive': 'bg-purple-50 text-purple-700 border-purple-200',
+                'Perfective': 'bg-blue-50 text-blue-700 border-blue-200',
+                'Preventive': 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            };
+            const cls = styles[type] || 'bg-slate-100 text-slate-700 border-slate-200';
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold border ${cls}">${escapeHtml(type)}</span>`;
+        }
+
+        function getPriorityBadge(priority) {
+            const styles = {
+                'Kritis': 'bg-rose-100 text-rose-800',
+                'Tinggi': 'bg-amber-100 text-amber-800',
+                'Sedang': 'bg-sky-100 text-sky-800',
+                'Rendah': 'bg-slate-100 text-slate-700'
+            };
+            const cls = styles[priority] || 'bg-slate-100 text-slate-700';
+            return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium ${cls}">${escapeHtml(priority)}</span>`;
+        }
+
+        function getCabBadge(decision) {
+            if (decision === 'Diterima') {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">● Diterima</span>`;
+            } else if (decision === 'Ditunda') {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">● Ditunda</span>`;
+            } else {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">● Ditolak</span>`;
+            }
+        }
+
+        // =========================================================================
+        // MODUL 1 & 2: DAFTAR CRF & FORM CRF
+        // =========================================================================
+        function renderCrTable() {
+            const tbody = document.getElementById('crTableBody');
+            const emptyState = document.getElementById('crEmptyState');
+            if (!tbody) return;
+
+            const keyword = (document.getElementById('crSearchInput')?.value || '').toLowerCase().trim();
+            const typeFilter = document.getElementById('crFilterType')?.value || 'ALL';
+            const statusFilter = document.getElementById('crFilterStatus')?.value || 'ALL';
+
+            const filtered = appData.changeRequests.filter(cr => {
+                const matchKeyword = !keyword ||
+                    cr.id.toLowerCase().includes(keyword) ||
+                    cr.title.toLowerCase().includes(keyword) ||
+                    cr.requester.toLowerCase().includes(keyword) ||
+                    cr.description.toLowerCase().includes(keyword);
+                const matchType = typeFilter === 'ALL' || cr.type === typeFilter;
+                const matchStatus = statusFilter === 'ALL' || cr.decision === statusFilter;
+                return matchKeyword && matchType && matchStatus;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                if (emptyState) emptyState.classList.remove('hidden');
+                return;
+            }
+
+            if (emptyState) emptyState.classList.add('hidden');
+            tbody.innerHTML = filtered.map(cr => `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-3.5 px-4 whitespace-nowrap align-top">
+                        <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-100">${escapeHtml(cr.id)}</span>
+                        <span class="block text-[11px] text-slate-400 mt-1 font-mono">${escapeHtml(cr.date)}</span>
+                    </td>
+                    <td class="py-3.5 px-4 align-top max-w-md">
+                        <p class="font-semibold text-slate-900 leading-snug">${escapeHtml(cr.title)}</p>
+                        <p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHtml(cr.description)}</p>
+                        ${cr.cabNotes ? `<p class="text-[11px] text-slate-600 mt-1.5 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100"><span class="font-semibold">CAB:</span> ${escapeHtml(cr.cabNotes)}</p>` : ''}
+                    </td>
+                    <td class="py-3.5 px-4 text-xs text-slate-700 font-medium align-top">${escapeHtml(cr.requester)}</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap align-top">${getTypeBadge(cr.type)}</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap align-top">${getPriorityBadge(cr.priority)}</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap align-top">${getCabBadge(cr.decision)}</td>
+                    <td class="py-3.5 px-4 text-right whitespace-nowrap align-top no-print">
+                        <button onclick="openCrModal('${escapeHtml(cr.id)}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 text-xs font-semibold transition">
+                            Detail / CAB
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getNextCrNumber() {
+            let maxNum = 0;
+            appData.changeRequests.forEach(cr => {
+                const match = cr.id.match(/CR-\d{4}-(\d+)/i);
+                if (match) {
+                    const num = parseInt(match[1], 10);
+                    if (num > maxNum) maxNum = num;
+                }
+            });
+            const nextStr = String(maxNum + 1).padStart(3, '0');
+            return `CR-2026-${nextStr}`;
+        }
+
+        function prepareNextCrForm() {
+            const numInput = document.getElementById('inputCrNumber');
+            const dateInput = document.getElementById('inputCrDate');
+            if (numInput && !numInput.value) {
+                numInput.value = getNextCrNumber();
+            }
+            if (dateInput && !dateInput.value) {
+                dateInput.value = new Date().toISOString().split('T')[0];
+            }
+        }
+
+        function resetCrForm() {
+            const form = document.getElementById('crfForm');
+            if (form) form.reset();
+            document.getElementById('inputCrNumber').value = getNextCrNumber();
+            document.getElementById('inputCrDate').value = new Date().toISOString().split('T')[0];
+        }
+
+        function handleCrSubmit(event) {
+            event.preventDefault();
+            const cabRadio = document.querySelector('input[name="inputCabDecision"]:checked');
+            const newCr = {
+                id: document.getElementById('inputCrNumber').value.trim(),
+                date: document.getElementById('inputCrDate').value,
+                requester: document.getElementById('inputCrRequester').value.trim(),
+                title: document.getElementById('inputCrTitle').value.trim(),
+                type: document.getElementById('inputCrType').value,
+                priority: document.getElementById('inputCrPriority').value,
+                description: document.getElementById('inputCrDesc').value.trim(),
+                impact: document.getElementById('inputCrImpact').value.trim(),
+                decision: cabRadio ? cabRadio.value : 'Diterima',
+                cabNotes: document.getElementById('inputCabNotes').value.trim()
+            };
+
+            appData.changeRequests.unshift(newCr);
+            saveData();
+            renderCrTable();
+            resetCrForm();
+            switchTab('daftar-crf');
+            showToast(`Permintaan perubahan ${newCr.id} berhasil ditambahkan.`);
+        }
+
+        function openCrModal(crId) {
+            const cr = appData.changeRequests.find(item => item.id === crId);
+            if (!cr) return;
+
+            activeCrId = crId;
+            document.getElementById('modalCrNumber').textContent = cr.id;
+            document.getElementById('modalCrTitle').textContent = cr.title;
+            document.getElementById('modalCrDate').textContent = cr.date;
+            document.getElementById('modalCrRequester').textContent = cr.requester;
+            document.getElementById('modalCrType').textContent = cr.type;
+            document.getElementById('modalCrPriority').textContent = cr.priority;
+            document.getElementById('modalCrDesc').textContent = cr.description;
+            document.getElementById('modalCrImpact').textContent = cr.impact;
+            document.getElementById('modalCabNotes').value = cr.cabNotes || '';
+
+            document.querySelectorAll('input[name="modalCabDecision"]').forEach(radio => {
+                radio.checked = radio.value === cr.decision;
+            });
+
+            document.getElementById('crModal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeCrModal() {
+            document.getElementById('crModal').classList.add('hidden');
+            activeCrId = null;
+        }
+
+        function saveCrDecision() {
+            if (!activeCrId) return;
+            const cr = appData.changeRequests.find(item => item.id === activeCrId);
+            if (!cr) return;
+
+            const selectedDecision = document.querySelector('input[name="modalCabDecision"]:checked');
+            if (selectedDecision) {
+                cr.decision = selectedDecision.value;
+            }
+            cr.cabNotes = document.getElementById('modalCabNotes').value.trim();
+
+            saveData();
+            renderCrTable();
+            closeCrModal();
+            showToast(`Keputusan CAB untuk ${cr.id} diperbarui.`);
+        }
+
+        function deleteCurrentCr() {
+            if (!activeCrId) return;
+            const deletedId = activeCrId;
+            appData.changeRequests = appData.changeRequests.filter(item => item.id !== deletedId);
+            saveData();
+            renderCrTable();
+            closeCrModal();
+            showToast(`Permintaan perubahan ${deletedId} dihapus.`, 'warning');
+        }
+
+        // =========================================================================
+        // MODUL 3: DEPLOYMENT CHECKLIST & ROLLBACK PLAN
+        // =========================================================================
+        function selectDeployRelease(version) {
+            appData.selectedDeployVersion = version;
+            saveData();
+            renderDeploymentTab();
+        }
+
+        function renderDeploymentTab() {
+            const ver = appData.selectedDeployVersion || 'v1.0.1';
+            const deployObj = appData.deployments[ver] || Object.values(appData.deployments)[0];
+            if (!deployObj) return;
+
+            // Update tampilan tombol pil versi rilis
+            document.querySelectorAll('.deploy-pill').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'shadow-xs');
+                btn.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200', 'hover:bg-slate-100');
+            });
+            const activePill = document.getElementById(`pill-rel-${ver}`);
+            if (activePill) {
+                activePill.classList.remove('bg-slate-50', 'text-slate-700', 'border-slate-200', 'hover:bg-slate-100');
+                activePill.classList.add('bg-blue-600', 'text-white', 'border-blue-600', 'shadow-xs');
+            }
+
+            // Update banner metadata
+            document.getElementById('deployMetaVersion').textContent = deployObj.version;
+            document.getElementById('deployMetaScale').textContent = deployObj.scale;
+            document.getElementById('deployMetaStrategy').textContent = deployObj.strategy;
+            document.getElementById('deployMetaEnv').textContent = deployObj.environment;
+            document.getElementById('checklistHeaderVer').textContent = deployObj.version;
+
+            // Hitung progres
+            const total = deployObj.items.length;
+            const completed = deployObj.items.filter(i => i.done).length;
+            const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById('deployProgressLabel').textContent = `${completed} / ${total} Langkah (${pct}%)`;
+            const bar = document.getElementById('deployProgressBar');
+            bar.style.width = `${pct}%`;
+            bar.className = `h-full transition-all duration-300 rounded-full ${pct === 100 ? 'bg-emerald-500' : 'bg-amber-400'}`;
+
+            // Render baris tabel checklist
+            const tbody = document.getElementById('deployChecklistBody');
+            tbody.innerHTML = deployObj.items.map((item, idx) => `
+                <tr class="${item.done ? 'bg-emerald-50/30' : 'hover:bg-slate-50'} transition">
+                    <td class="py-3.5 px-4 font-mono text-xs text-slate-500 align-top">${idx + 1}</td>
+                    <td class="py-3.5 px-4 font-semibold text-slate-900 align-top">${escapeHtml(item.step)}</td>
+                    <td class="py-3.5 px-4 text-xs text-slate-600 leading-relaxed align-top">${escapeHtml(item.detail)}</td>
+                    <td class="py-3.5 px-4 align-top whitespace-nowrap">
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold text-xs">${escapeHtml(item.pic)}</span>
+                    </td>
+                    <td class="py-3.5 px-4 text-center align-top whitespace-nowrap">
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1 rounded-full border ${item.done ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-amber-50 border-amber-200 text-amber-700'} text-xs font-semibold">
+                            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem(${item.id})" class="w-3.5 h-3.5 rounded text-emerald-600 focus:ring-emerald-500">
+                            <span>${item.done ? 'Selesai' : 'Belum'}</span>
+                        </label>
+                    </td>
+                    <td class="py-3.5 px-4 text-right align-top whitespace-nowrap no-print">
+                        <button onclick="deleteChecklistItem(${item.id})" title="Hapus langkah" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function toggleChecklistItem(itemId) {
+            const ver = appData.selectedDeployVersion || 'v1.0.1';
+            const deployObj = appData.deployments[ver];
+            if (!deployObj) return;
+
+            const item = deployObj.items.find(i => i.id === itemId);
+            if (item) {
+                item.done = !item.done;
+                saveData();
+                renderDeploymentTab();
+                showToast(`Status langkah "${item.step}" diperbarui.`);
+            }
+        }
+
+        function handleAddChecklistItem(event) {
+            event.preventDefault();
+            const ver = appData.selectedDeployVersion || 'v1.0.1';
+            const deployObj = appData.deployments[ver];
+            if (!deployObj) return;
+
+            const newItem = {
+                id: Date.now(),
+                step: document.getElementById('newCheckStep').value.trim(),
+                detail: document.getElementById('newCheckDetail').value.trim(),
+                pic: document.getElementById('newCheckPic').value,
+                done: false
+            };
+
+            deployObj.items.push(newItem);
+            saveData();
+            renderDeploymentTab();
+            event.target.reset();
+            showToast(`Langkah checklist ditambahkan ke rilis ${ver}.`);
+        }
+
+        function deleteChecklistItem(itemId) {
+            const ver = appData.selectedDeployVersion || 'v1.0.1';
+            const deployObj = appData.deployments[ver];
+            if (!deployObj) return;
+
+            deployObj.items = deployObj.items.filter(i => i.id !== itemId);
+            saveData();
+            renderDeploymentTab();
+            showToast('Langkah checklist dihapus.', 'warning');
+        }
+
+        // =========================================================================
+        // MODUL 4: MAINTENANCE LOG
+        // =========================================================================
+        function renderMaintenanceTable() {
+            const tbody = document.getElementById('maintenanceTableBody');
+            const filter = document.getElementById('logFilterType').value;
+            const keyword = (document.getElementById('logSearchInput')?.value || '').toLowerCase().trim();
+
+            // Hitung jumlah tiap kategori
+            const counts = { Corrective: 0, Adaptive: 0, Perfective: 0, Preventive: 0 };
+            appData.maintenanceLogs.forEach(log => {
+                if (counts[log.type] !== undefined) counts[log.type]++;
+            });
+            document.getElementById('countCorrective').textContent = counts.Corrective;
+            document.getElementById('countAdaptive').textContent = counts.Adaptive;
+            document.getElementById('countPerfective').textContent = counts.Perfective;
+            document.getElementById('countPreventive').textContent = counts.Preventive;
+
+            const filtered = appData.maintenanceLogs
+                .filter(log => {
+                    const matchType = filter === 'ALL' || log.type === filter;
+                    const matchKeyword = !keyword ||
+                        log.description.toLowerCase().includes(keyword) ||
+                        log.actor.toLowerCase().includes(keyword) ||
+                        log.version.toLowerCase().includes(keyword);
+                    return matchType && matchKeyword;
+                })
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            tbody.innerHTML = filtered.map(log => `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-3 px-4 whitespace-nowrap font-mono text-xs text-slate-600">${escapeHtml(log.date)}</td>
+                    <td class="py-3 px-4 whitespace-nowrap">${getTypeBadge(log.type)}</td>
+                    <td class="py-3 px-4 text-slate-800">${escapeHtml(log.description)}</td>
+                    <td class="py-3 px-4 whitespace-nowrap text-xs font-medium text-slate-700">${escapeHtml(log.actor)}</td>
+                    <td class="py-3 px-4 whitespace-nowrap">
+                        <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-800">${escapeHtml(log.version)}</span>
+                    </td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap no-print">
+                        <button onclick="deleteMaintenanceLog(${log.id})" title="Hapus catatan" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function handleLogSubmit(event) {
+            event.preventDefault();
+            const newLog = {
+                id: Date.now(),
+                date: document.getElementById('logDate').value,
+                type: document.getElementById('logType').value,
+                description: document.getElementById('logDesc').value.trim(),
+                actor: document.getElementById('logActor').value,
+                version: document.getElementById('logVersion').value.trim()
+            };
+
+            appData.maintenanceLogs.unshift(newLog);
+            saveData();
+            renderMaintenanceTable();
+            document.getElementById('logDesc').value = '';
+            showToast('Catatan aktivitas pemeliharaan berhasil disimpan.');
+        }
+
+        function deleteMaintenanceLog(id) {
+            appData.maintenanceLogs = appData.maintenanceLogs.filter(item => item.id !== id);
+            saveData();
+            renderMaintenanceTable();
+            showToast('Baris Maintenance Log dihapus.', 'warning');
+        }
+
+        // =========================================================================
+        // MODUL 4: CHANGELOG / RELEASE NOTES
+        // =========================================================================
+        function renderChangelog() {
+            const container = document.getElementById('changelogTimeline');
+            container.innerHTML = appData.releases.map((rel, index) => {
+                const isLatest = index === 0;
+                const badgeStyle = isLatest
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                    : 'bg-slate-100 text-slate-700 border-slate-200';
+
+                const featuresHtml = rel.features && rel.features.length > 0
+                    ? `
+                        <div class="mt-3">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-blue-700 mb-1.5">Fitur Baru & Peningkatan</h4>
+                            <ul class="list-disc list-inside space-y-1 text-sm text-slate-700">
+                                ${rel.features.map(f => `<li>${escapeHtml(f)}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : '';
+
+                const fixesHtml = rel.fixes && rel.fixes.length > 0
+                    ? `
+                        <div class="mt-3">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-rose-700 mb-1.5">Perbaikan Bug & Keamanan</h4>
+                            <ul class="list-disc list-inside space-y-1 text-sm text-slate-700">
+                                ${rel.fixes.map(fx => `<li>${escapeHtml(fx)}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : '';
+
+                return `
+                    <article class="bg-white p-6 rounded-2xl border ${isLatest ? 'border-blue-300 ring-2 ring-blue-50' : 'border-slate-200'} shadow-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                            <div class="flex items-center gap-3">
+                                <span class="font-mono text-lg font-bold text-slate-900">${escapeHtml(rel.version)}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeStyle}">
+                                    ${isLatest ? 'Rilis Terbaru' : escapeHtml(rel.status || 'Terdahulu')}
+                                </span>
+                                <span class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-lg">
+                                    ${escapeHtml(rel.scale)}
+                                </span>
+                            </div>
+                            <span class="text-xs font-mono text-slate-500">Tanggal Rilis: ${escapeHtml(rel.date)}</span>
+                        </div>
+                        ${featuresHtml}
+                        ${fixesHtml}
+                        <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-600">
+                            <span class="font-semibold text-slate-800">Catatan Rilis:</span> ${escapeHtml(rel.notes)}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function toggleNewReleaseForm() {
+            const box = document.getElementById('newReleaseFormBox');
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) {
+                document.getElementById('relDate').value = new Date().toISOString().split('T')[0];
+            }
+        }
+
+        function handleReleaseSubmit(event) {
+            event.preventDefault();
+            const featuresRaw = document.getElementById('relFeatures').value.trim();
+            const fixesRaw = document.getElementById('relFixes').value.trim();
+
+            const newRelease = {
+                version: document.getElementById('relVersion').value.trim(),
+                date: document.getElementById('relDate').value,
+                scale: document.getElementById('relScale').value,
+                status: 'Rilis Terbaru',
+                features: featuresRaw ? featuresRaw.split('\n').map(s => s.trim()).filter(Boolean) : [],
+                fixes: fixesRaw ? fixesRaw.split('\n').map(s => s.trim()).filter(Boolean) : [],
+                notes: document.getElementById('relNotes').value.trim()
+            };
+
+            if (appData.releases.length > 0) {
+                appData.releases[0].status = 'Terdahulu';
+            }
+            appData.releases.unshift(newRelease);
+            saveData();
+            renderChangelog();
+            event.target.reset();
+            toggleNewReleaseForm();
+            showToast(`Catatan rilis ${newRelease.version} ditambahkan ke CHANGELOG.`);
+        }
+
+        function copyChangelogText() {
+            const lines = [
+                '# Changelog — SIFIN (Sistem Informasi Inventory Sekolah)',
+                '',
+                'Semua perubahan penting pada proyek **SIFIN** dicatat pada berkas ini mengikuti format **Semantic Versioning** (`MAJOR.MINOR.PATCH`).',
+                ''
+            ];
+            appData.releases.forEach(rel => {
+                lines.push(`## [${rel.version.replace(/^v/i, '')}] - ${rel.date}`);
+                lines.push(`**Skala Rilis:** ${rel.scale}`);
+                lines.push('');
+                if (rel.features.length) {
+                    lines.push('### Ditambahkan / Peningkatan');
+                    rel.features.forEach(f => lines.push(`- ${f}`));
+                    lines.push('');
+                }
+                if (rel.fixes.length) {
+                    lines.push('### Diperbaiki / Keamanan');
+                    rel.fixes.forEach(fx => lines.push(`- ${fx}`));
+                    lines.push('');
+                }
+                lines.push(`> **Catatan Kompatibilitas:** ${rel.notes}`);
+                lines.push('');
+            });
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = lines.join('\n');
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+            showToast('Format Markdown CHANGELOG.md berhasil disalin ke clipboard.');
+        }
+
+        // =========================================================================
+        // UPDATE METRIK DASHBOARD & INISIALISASI
+        // =========================================================================
+        function updateDashboardMetrics() {
+            const totalCr = appData.changeRequests.length;
+            const acceptedCr = appData.changeRequests.filter(c => c.decision === 'Diterima').length;
+            const deferredCr = appData.changeRequests.filter(c => c.decision === 'Ditunda').length;
+            const latestVer = appData.releases.length > 0 ? appData.releases[0].version : 'v1.0.0';
+
+            const activeDeployVer = appData.selectedDeployVersion || 'v1.0.1';
+            const activeDeploy = appData.deployments?.[activeDeployVer];
+            const deployTotal = activeDeploy ? activeDeploy.items.length : 0;
+            const deployDone = activeDeploy ? activeDeploy.items.filter(i => i.done).length : 0;
+            const deployPct = deployTotal > 0 ? Math.round((deployDone / deployTotal) * 100) : 0;
+
+            document.getElementById('statTotalCr').textContent = totalCr;
+            document.getElementById('statAcceptedCr').textContent = `${acceptedCr} Diterima • ${deferredCr} Ditunda`;
+            document.getElementById('statDeployReady').textContent = `${deployPct}%`;
+            document.getElementById('statDeployDesc').textContent = `Checklist rilis ${activeDeployVer}`;
+            document.getElementById('statTotalLogs').textContent = appData.maintenanceLogs.length;
+            document.getElementById('statCurrentVer').textContent = latestVer;
+            document.getElementById('headerActiveReleaseBadge').textContent = `Rilis Aktif: ${latestVer}`;
+
+            document.getElementById('badge-cr-count').textContent = totalCr;
+            document.getElementById('badge-deploy-pct').textContent = `${deployPct}%`;
+            document.getElementById('badge-log-count').textContent = appData.maintenanceLogs.length;
+            document.getElementById('badge-ver-latest').textContent = latestVer;
+        }
+
+        function renderAll() {
+            renderCrTable();
+            renderDeploymentTab();
+            renderMaintenanceTable();
+            renderChangelog();
+            updateDashboardMetrics();
+            resetCrForm();
+            const logDateInput = document.getElementById('logDate');
+            if (logDateInput) {
+                logDateInput.value = new Date().toISOString().split('T')[0];
+            }
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            renderAll();
+        });
+    </script>
+</body>
+</html>
