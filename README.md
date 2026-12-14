@@ -56,12 +56,13 @@ Pengembangan SIFIN dilengkapi dokumentasi konstruksi (PSR-12, penamaan, PHPDoc, 
   - **Pimpinan** (Indra Wijaya & Juliana Sari): Pemantauan rekapitulasi stok aset dan kebutuhan pelaporan berkala.
   - **Ringkasan Evaluasi UAT**: 80% responden (4 dari 5) menyatakan sistem diterima (dengan/tanpa revisi minor), sementara masukan Pimpinan mengenai ekspor laporan resmi dan penyempurnaan validasi/keamanan ditindaklanjuti melalui proses *Change Request*.
  
-- ## Dokumentasi & Berkas UAT (`docs/`)
+## Dokumentasi UAT (GitHub Pages)
 
-- **Formulir Pengajuan UAT (HTML)**: [Formulir Pengajuan UAT.html](./docs/Formulir%20Pengajuan%20UAT.html)
-- **Hasil Formulir Pengujian Sistem (UAT) SIFIN (PDF)**: [Hasil Formulir Pengujian Sistem (UAT) SIFIN.pdf](./docs/Hasil%20Formulir%20Pengujian%20Sistem%20(UAT)%20SIFIN.pdf)
-- **Laporan RPL Kelompok 1 — UAT (PDF)**: [Laporan_RPL_KEL_1_UAT.pdf](./docs/Laporan_RPL_KEL_1_UAT.pdf)
-- **Presentasi RPL Kelompok 1 — UAT (PPTX)**: [PPT_RPL_KEL_1_UAT.pptx](./docs/PPT_RPL_KEL_1_UAT.pptx)
+- **Formulir Pengajuan UAT (HTML)**: [Buka Formulir Pengajuan UAT](https://takaa057.github.io/RPL_Project/docs/Formulir%20Pengajuan%20UAT.html)
+- **Hasil Formulir Pengujian Sistem (UAT) SIFIN (PDF)**: [Buka Hasil Formulir UAT SIFIN](https://takaa057.github.io/RPL_Project/docs/Hasil%20Formulir%20Pengujian%20Sistem%20(UAT)%20SIFIN.pdf)
+- **Laporan RPL Kelompok 1 — UAT (PDF)**: [Buka Laporan RPL Kelompok 1 (UAT)](https://takaa057.github.io/RPL_Project/docs/Laporan_RPL_KEL_1_UAT.pdf)
+- **Presentasi RPL Kelompok 1 — UAT (PPTX)**: [Buka PPT RPL Kelompok 1 (UAT)](https://takaa057.github.io/RPL_Project/docs/PPT_RPL_KEL_1_UAT.pptx)
+
 
 
 
@@ -78,7 +79,11 @@ Pengelolaan siklus pascarilis SIFIN menerapkan standar **Semantic Versioning (`M
   - ***Deployment Checklist* & *Rollback Plan***: Daftar periksa penerapan per versi rilis dan prosedur pemulihan darurat 5 tahap (*Recovery Time Objective* / RTO maksimal 30 menit).
   - ***Maintenance Log***: Catatan kronologis aktivitas pemeliharaan berkategori *Corrective*, *Adaptive*, *Perfective*, dan *Preventive*.
 
+## Dokumentasi Manajemen Pelepasan & Pemeliharaan (GitHub Pages)
 
+- **Portal / Form Manajemen Pelepasan & Pemeliharaan (HTML)**: [Buka Form Manajemen Pelepasan & Pemeliharaan](https://takaa057.github.io/RPL_Project/docs/Form_SIFIN_Manajemen_Pelepasan_Pemeliharaan.html)
+- **Laporan Manajemen Pelepasan SIFIN (DOCX)**: [Buka Laporan Manajemen Pelepasan SIFIN](https://takaa057.github.io/RPL_Project/docs/Laporan_RPL%20Kelompok_1_Manajemen%20Pelepasan.docx)
+- **Presentasi Manajemen Pelepasan & Pemeliharaan SIFIN (PPTX)**: [Buka PPT Manajemen Pelepasan & Pemeliharaan SIFIN](https://takaa057.github.io/RPL_Project/docs/manajemen-pelepasandan-dan-pemeliharaan-sifin.pptx)
 
 
 ## Tim Penyusun (Kelompok 1)
