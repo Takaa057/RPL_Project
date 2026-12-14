@@ -42,6 +42,8 @@ sifin/
 - #Pastikan tabel utama (barang, barang_masuk, barang_masuk_detail, barang_keluar, barang_keluar_detail, peminjam, peminjaman, peminjaman_detail, pengembalian, pengembalian_detail, mutasi, lokasi, users) sudah tersedia sesuai skema.
 
 - #Akses aplikasi melalui web server lokal (Laragon / Apache).
+
+
 ## Dokumentasi Pengujian Perangkat Lunak (ST & UAT)
 
 Pengembangan SIFIN dilengkapi dokumentasi konstruksi (PSR-12, penamaan, PHPDoc, dan *Code Review*) serta pengujian bertingkat:
@@ -53,6 +55,15 @@ Pengembangan SIFIN dilengkapi dokumentasi konstruksi (PSR-12, penamaan, PHPDoc, 
   - **Petugas / Operator** (Siti Rahmawati & Budi Hartono): Pencatatan barang masuk/keluar, stok, dan transaksi peminjaman/pengembalian.
   - **Pimpinan** (Indra Wijaya & Juliana Sari): Pemantauan rekapitulasi stok aset dan kebutuhan pelaporan berkala.
   - **Ringkasan Evaluasi UAT**: 80% responden (4 dari 5) menyatakan sistem diterima (dengan/tanpa revisi minor), sementara masukan Pimpinan mengenai ekspor laporan resmi dan penyempurnaan validasi/keamanan ditindaklanjuti melalui proses *Change Request*.
+ 
+- ## Dokumentasi & Berkas UAT (`docs/`)
+
+- **Formulir Pengajuan UAT (HTML)**: [Formulir Pengajuan UAT.html](./docs/Formulir%20Pengajuan%20UAT.html)
+- **Hasil Formulir Pengujian Sistem (UAT) SIFIN (PDF)**: [Hasil Formulir Pengujian Sistem (UAT) SIFIN.pdf](./docs/Hasil%20Formulir%20Pengujian%20Sistem%20(UAT)%20SIFIN.pdf)
+- **Laporan RPL Kelompok 1 — UAT (PDF)**: [Laporan_RPL_KEL_1_UAT.pdf](./docs/Laporan_RPL_KEL_1_UAT.pdf)
+- **Presentasi RPL Kelompok 1 — UAT (PPTX)**: [PPT_RPL_KEL_1_UAT.pptx](./docs/PPT_RPL_KEL_1_UAT.pptx)
+
+
 
 ## Manajemen Pelepasan & Pemeliharaan Perangkat Lunak
 
@@ -72,8 +83,8 @@ Pengelolaan siklus pascarilis SIFIN menerapkan standar **Semantic Versioning (`M
 
 ## Tim Penyusun (Kelompok 1)
 
-M. Aldhira Dwiki Bagaskara (2501141002)
-Rocky Harafanni Harahap (2501143001)
-Maria Fransiska Tumanggor (2501142004)
-M. Farel (2501143004)
-M. Fikri Herdiansyah (2501143002)
+- **M. Aldhira Dwiki Bagaskara (2501141002)**
+- **Rocky Harafanni Harahap (2501143001)**
+- **Maria Fransiska Tumanggor (2501142004)**
+- **M. Farel (2501143004)**
+- **M. Fikri Herdiansyah (2501143002)**
