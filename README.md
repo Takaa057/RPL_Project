@@ -83,7 +83,7 @@ Pengelolaan siklus pascarilis SIFIN menerapkan standar **Semantic Versioning (`M
 
 - **Portal / Form Manajemen Pelepasan & Pemeliharaan (HTML)**: [Buka Form Manajemen Pelepasan & Pemeliharaan](https://takaa057.github.io/RPL_Project/docs/Form_SIFIN_Manajemen_Pelepasan_Pemeliharaan.html)
 - **Laporan Manajemen Pelepasan SIFIN (DOCX)**: [Buka Laporan Manajemen Pelepasan SIFIN](https://takaa057.github.io/RPL_Project/docs/Laporan_RPL%20Kelompok_1_Manajemen%20Pelepasan.docx)
-- **Presentasi Manajemen Pelepasan & Pemeliharaan SIFIN (PPTX)**: [Buka PPT Manajemen Pelepasan & Pemeliharaan SIFIN](https://takaa057.github.io/RPL_Project/docs/manajemen-pelepasandan-dan-pemeliharaan-sifin.pptx)
+- **Presentasi Manajemen Pelepasan & Pemeliharaan SIFIN (PPTX)**: [Buka PPT Manajemen Pelepasan & Pemeliharaan SIFIN](https://takaa057.github.io/RPL_Project/docs/manajemen-pelepasan-dan-pemeliharaan-sifin.pptx)
 
 
 ## Tim Penyusun (Kelompok 1)
